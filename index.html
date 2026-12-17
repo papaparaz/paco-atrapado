@@ -30,7 +30,8 @@ canvas{display:block;width:100%;aspect-ratio:16/9;touch-action:none;image-render
 .card button{font:700 17px Rubik,sans-serif;border:0;border-radius:12px;cursor:pointer;background:var(--blue);color:#fff;padding:12px 22px;margin-top:4px;min-height:44px}
 .card button:focus-visible,.ctl button:focus-visible{outline:3px solid var(--brass);outline-offset:2px}
 .ctl{display:none;width:100%;max-width:1100px;justify-content:space-between;align-items:center;gap:12px;margin-top:16px}
-.pad{display:grid;grid-template-columns:repeat(3,58px);grid-template-rows:repeat(2,58px);gap:6px}
+.pad{touch-action:none;display:grid;grid-template-columns:repeat(3,58px);grid-template-rows:repeat(2,58px);gap:6px}
+.pad.lr{grid-template-columns:repeat(2,72px);grid-template-rows:72px}.pad.lr #bu,.pad.lr #bd{display:none}.pad.lr #bl{grid-column:1;grid-row:1;width:72px;height:72px}.pad.lr #br{grid-column:2;grid-row:1;width:72px;height:72px}
 .pad #bu{grid-column:2}.pad #bl{grid-column:1;grid-row:2}.pad #bd{grid-column:2;grid-row:2}.pad #br{grid-column:3;grid-row:2}
 .act{display:flex;gap:14px}
 .ctl button{width:58px;height:58px;border:0;border-radius:12px;background:var(--blue);color:#fff;font:700 22px Rubik;touch-action:none}
@@ -107,7 +108,15 @@ const K={},PK={};
 const KM={ArrowLeft:'l',KeyA:'l',ArrowRight:'r',KeyD:'r',ArrowUp:'u',KeyW:'u',ArrowDown:'d',KeyS:'d',Space:'b',KeyZ:'b',KeyK:'b',KeyX:'a',KeyJ:'a',KeyL:'a'};
 addEventListener('keydown',e=>{au();if(!ov.hidden){if(e.code==='Enter'||e.code==='Space'){const b=ov.querySelector('button');if(b){e.preventDefault();b.click()}}return}const k=KM[e.code];if(k){K[k]=1;e.preventDefault()}});
 addEventListener('keyup',e=>{const k=KM[e.code];if(k)K[k]=0});
-[['bu','u'],['bd','d'],['bl','l'],['br','r'],['ba','a'],['bb','b']].forEach(([id,k])=>{const b=document.getElementById(id);
+const pad=document.querySelector('.pad'),PADK={bu:'u',bd:'d',bl:'l',br:'r'},pads=new Map();
+const padSet=()=>{for(const k of['u','d','l','r'])K[k]=0;for(const id of pads.values())if(id)K[PADK[id]]=1};
+const padAt=e=>{const el=document.elementFromPoint(e.clientX,e.clientY);let id=el&&el.closest&&el.closest('.pad button')?el.closest('.pad button').id:null;
+ if(!id){const r=pad.getBoundingClientRect();if(e.clientX>=r.left-30&&e.clientX<=r.right+30&&e.clientY>=r.top-30&&e.clientY<=r.bottom+30){const bs=[...pad.querySelectorAll('button')].map(b=>{const q=b.getBoundingClientRect();return[b.id,Math.hypot(e.clientX-(q.left+q.width/2),e.clientY-(q.top+q.height/2))]});bs.sort((a,b)=>a[1]-b[1]);id=bs[0][0]}}return id};
+pad.addEventListener('pointerdown',e=>{au();e.preventDefault();try{pad.setPointerCapture(e.pointerId)}catch(_){}pads.set(e.pointerId,padAt(e));padSet()});
+pad.addEventListener('pointermove',e=>{if(!pads.has(e.pointerId))return;e.preventDefault();pads.set(e.pointerId,padAt(e));padSet()});
+for(const ev of['pointerup','pointercancel','lostpointercapture'])pad.addEventListener(ev,e=>{pads.delete(e.pointerId);padSet()});
+pad.addEventListener('contextmenu',e=>e.preventDefault());
+[['ba','a'],['bb','b']].forEach(([id,k])=>{const b=document.getElementById(id);
  b.addEventListener('pointerdown',e=>{au();K[k]=1;try{b.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault()});
  for(const ev of['pointerup','pointercancel','lostpointercapture'])b.addEventListener(ev,()=>K[k]=0);
  b.addEventListener('contextmenu',e=>e.preventDefault())});
@@ -442,7 +451,7 @@ const INTRO=[
 function show(html,fn){ov.innerHTML=`<div class="card">${html}</div>`;ov.hidden=false;for(const k in K)K[k]=0;const b=ov.querySelector('button');b.focus({preventScroll:true});b.onclick=()=>{au();ov.hidden=true;fn()}}
 function intro(i=0){G.st='menu';const[t,p,ch]=INTRO[i];show(`<h2>${t}</h2><p>${p}</p>${ch?CHAT.map(([n,m,me])=>`<div class="msg${me?' me':''}"><b>${n}</b><span>${m}</span></div>`).join(''):''}<button>${i<1?'Seguir':'¡A jugar!'}</button>`,()=>i<1?intro(i+1):cart(0))}
 function cart(i){
- G.st='menu';G.f=i;const d=CART[i];F=FASES[i]();fx=[];
+ G.st='menu';G.f=i;pad.classList.toggle('lr',i===0);const d=CART[i];F=FASES[i]();fx=[];
  show(`<p class="cart">INSERTANDO CARTUCHO ${i+1}/5: ${d.c}</p><h2>${d.t}</h2><p class="how">${d.how}</p><button>Jugar</button>`,()=>{G.st='play'});
 }
 function win(){G.st='menu';blip(523,.1,'square',.06);setTimeout(()=>blip(784,.18,'square',.06),110);if(G.f<4)cart(G.f+1)}
