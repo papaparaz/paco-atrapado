@@ -40,6 +40,20 @@ canvas{display:block;width:100%;aspect-ratio:16/9;touch-action:none;image-render
 .hint{margin-top:12px;color:#b9c1ee;font-size:14px;text-align:center}
 @media (pointer:coarse){.ctl{display:flex}.hint{display:none}}
 @media (max-width:760px){#ov{position:fixed;z-index:5}}
+@media (pointer:coarse) and (orientation:landscape){
+ body{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;justify-items:center;gap:10px;height:100dvh;padding:6px max(8px,env(safe-area-inset-right)) 6px max(8px,env(safe-area-inset-left));overflow:hidden}
+ h1,.hint,.tip{display:none}
+ .box{grid-column:2;grid-row:1;width:min(100%,calc((100dvh - 20px)*16/9));border-radius:10px;box-shadow:0 0 0 3px var(--blue),0 0 0 5px var(--brass)}
+ .ctl{display:contents}
+ .pad{grid-column:1;grid-row:1}
+ .act{grid-column:3;grid-row:1;flex-direction:column-reverse}
+ .pad{grid-template-columns:repeat(3,48px);grid-template-rows:repeat(2,48px)}.ctl .pad button{width:48px;height:48px}
+ .pad.lr{grid-template-columns:repeat(2,60px);grid-template-rows:60px}.pad.lr #bl,.pad.lr #br{width:60px;height:60px}
+ .act button{width:64px;height:64px}
+ #ov{position:fixed;z-index:5}
+}
+@media (pointer:coarse) and (orientation:portrait){.tip{display:block}}
+.tip{display:none;margin-top:14px;color:#b9c1ee;font-size:14px;text-align:center}
 </style>
 </head>
 <body>
@@ -52,6 +66,7 @@ canvas{display:block;width:100%;aspect-ratio:16/9;touch-action:none;image-render
  <div class="pad"><button id="bu" aria-label="Arriba">▲</button><button id="bl" aria-label="Izquierda">◀</button><button id="bd" aria-label="Abajo">▼</button><button id="br" aria-label="Derecha">▶</button></div>
  <div class="act"><button id="bb" aria-label="Saltar">⤒</button><button id="ba" class="t" aria-label="Disparar">●</button></div>
 </div>
+<p class="tip">Gira el móvil para jugar en grande.</p>
 <p class="hint">Flechas para moverte · Espacio para saltar · X para disparar</p>
 
 <script>
