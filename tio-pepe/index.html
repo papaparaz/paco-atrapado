@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Los acertijos del tío Pepe</title>
-<meta name="claude:search" content="Videojuego de aventura para el móvil con cinco protagonistas, su abuela, su tío y un perro en una casa de campo con piscina. Diez misiones de acertijos, lógica y problemas de ingenio, con pistas y soluciones explicadas, y un duelo final de cinco acertijos. Se pasea por la casa y el huerto con vista desde arriba, colores soleados, joystick táctil o teclado.">
+<meta name="claude:search" content="Videojuego de aventura para el móvil con cinco protagonistas, su abuela, su tío y un perro en una casa de campo con piscina. Siete misiones de acertijos, lógica y problemas de ingenio, con pistas y soluciones explicadas, y cinco acertijos finales para que vuelva a bajar el agua de la balsa. Se pasea por la casa y el huerto con vista desde arriba, colores soleados, joystick táctil o teclado.">
 <link href="https://fonts.googleapis.com/css2?family=Titan+One&family=Nunito:wght@700;900&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light;--ink:#3a1a12;--clay:#d9532c;--sun:#ffc83a;--lime:#fff6e2;--sky:#2ba6d9;--t:'Titan One',Impact,sans-serif}
@@ -72,29 +72,29 @@ const KIDS=[
   {n:'Nico',  c:'#1f4a35',h:'#1f1613',hair:'atras', s:1.06,cejas:1},
   {n:'Mateo', c:'#a08a5c',h:'#2e1c14',hair:'corto', s:.95,polo:1},
   {n:'Rival', c:'#3a3f4a',h:'#8c5426',hair:'corto', s:1.05}];
-const TIENDA='Semari',PERRO='Ícaro',MALO='Don Secano',HACEN=7;
+const TIENDA='Semari',PERRO='Ícaro',HACEN=5;
 const MIS=[
-  {t:'La compra en '+TIENDA,p:`La abuela necesita longaniza de ${TIENDA}. Tres problemas de tienda, y ojo con las cuentas fáciles.`,x:500,y:930},
-  {t:'Sacar a '+PERRO,p:`${PERRO} necesita su paseo, y por el camino salen tres acertijos.`,x:180,y:440},
+  {t:'Longaniza y tortas',p:`A la abuela le gustan juntas, la longaniza y las tortas de Pascua. Primero, la longaniza de ${TIENDA}: tres problemas de tienda. Después, las tortas de la Venta del Cruce: seis adivinanzas, y hay que tocar en la cocina el objeto del que habla cada una.`,x:495,y:925},
+  ,
   {t:PERRO+', hasta arriba de barro',p:`Alguien se ha dejado la puerta abierta. Hay que encontrar al culpable y dejar limpio a ${PERRO} antes de que entre en casa.`,x:330,y:600},
   {t:'Los pavos de los vecinos',p:'Se han vuelto a colar. Cada acertijo resuelto echa a un pavo.',x:200,y:790},
   {t:'El gato malo',p:'Los gatitos están comiendo y el gato malo ronda. Con cada respuesta buena se aleja un poco más.',x:250,y:300},
-  {t:'Las tortas de la Venta del Cruce',p:'Las tortas de Pascua se encargan en la Venta del Cruce, y allí hay que ganárselas. Son seis acertijos: toca en la cocina el objeto del que habla cada uno.',x:290,y:980},
+  ,
   {t:'La siesta del tío Pepe',p:'El tío Pepe tiene el sueño muy delicado. Tres acertijos, y en voz baja.',x:645,y:376},
-  {t:'El riego del huerto',p:'El huerto se seca. Tres problemas de agua y de árboles para que vuelva a dar naranjas y limones.',x:640,y:600},
-  {t:'Los Jopos',p:'Tarde de pádel, pero aquí se gana pensando. Tres preguntas.',x:730,y:830},
-  {t:'El arcón del almacén',p:'En el almacén del huerto hay un arcón con candado de tres cifras y una hoja con intentos fallidos. Se puede sacar la clave sin adivinar nada.',x:770,y:-120}];
+  {t:'El riego del huerto',p:'Cuando vuelva el agua habrá que regar los naranjos y los limoneros. Tres problemas de agua y de árboles.',x:640,y:600},
+  ,
+  {t:'El arcón del almacén',p:'En el almacén del huerto hay un arcón con candado de tres cifras y una hoja con intentos fallidos. Se puede sacar la clave sin adivinar nada.',x:770,y:-120}],TOTAL=MIS.filter(Boolean).length;
 /* ===== Base ===== */
 const $=i=>document.getElementById(i),cv=$('c'),R=Math.random,TAU=6.2832;
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 let g=cv.getContext('2d'),W=400,H=700,Z=1,S,sc=null,run=false,time=0,parts=[],shake=0,who=0,ox=0,oy=0;
 const fresh=()=>({done:Array(10).fill(0),by:Array(10).fill(-1),met:0,won:0});
-const KEY='noria-sobrinos-3';
+const KEY='noria-sobrinos-4';
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S||!S.done||S.done.length!==10)S=fresh();
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
-const cubos=()=>S.done.filter(Boolean).length,allDone=()=>cubos()>=HACEN;
+const piezas=()=>S.done.filter(Boolean).length,allDone=()=>piezas()>=HACEN;
 /* ===== Sonido ===== */
 let ac,muted=false,nextNote=0,step=0;
 function snd(f,d=.1,type='square',v=.05,to){if(!ac||muted)return;const t=ac.currentTime,o=ac.createOscillator(),q=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+d);q.gain.setValueAtTime(v,t);q.gain.exponentialRampToValueAtTime(.0008,t+d);o.connect(q);q.connect(ac.destination);o.start(t);o.stop(t+d)}
@@ -211,44 +211,44 @@ function train(P,hist){if(!hist.length||Math.hypot(hist[0].x-P.x,hist[0].y-P.y)>
 let hubPos={x:500,y:500};
 function hub(){
   const P={...hubPos,face:{x:0,y:1}},hist=[],w=1000,h=1000,rects=[[340,170,320,170],[727,358,231,182],[80,360,60,40],[700,-245,140,95],[632,700,16,90],[632,872,16,70],[640,696,360,14],[775,770,190,110]];
-  const near=()=>{if(Math.hypot(P.x-515,P.y-400)<54)return'a';if(allDone()&&Math.hypot(P.x-790,P.y-590)<75)return'f';for(let i=0;i<10;i++)if(Math.hypot(P.x-MIS[i].x,P.y-MIS[i].y)<54)return i;return null};
+  const near=()=>{if(Math.hypot(P.x-515,P.y-400)<54)return'a';if(allDone()&&Math.hypot(P.x-790,P.y-590)<75)return'f';for(let i=0;i<10;i++)if(MIS[i]&&Math.hypot(P.x-MIS[i].x,P.y-MIS[i].y)<54)return i;return null};
   const goal=()=>{if(!S.met)return{x:515,y:400};if(allDone()&&!S.won)return{x:790,y:590};let b=null,m=1e9;MIS.forEach((q,i)=>{if(!S.done[i]&&dist(P,q)<m){m=dist(P,q);b=q}});return b};
-  sc={P,swap:1,hud:()=>{const n=near();return[typeof n==='number'&&S.met?MIS[n].t:KIDS[who].n,`Cubos ${cubos()} de 10`]},
+  sc={P,swap:1,hud:()=>{const n=near();return[typeof n==='number'&&S.met?MIS[n].t:KIDS[who].n,`Piezas ${piezas()} de ${TOTAL}`]},
     act(){const n=near();if(n==='a')talk();else if(n==='f')bossIntro();else if(n!==null){if(!S.met){talk();return}hubPos={x:P.x,y:P.y};intro(n)}},
-    update(dt){walk(P,dir(),185,dt,w,h,rects,-262);sc.f=train(P,hist);const n=near();label(n==='a'?'Hablar':n==='f'?'Retar':n!==null?'Entrar':'')},
+    update(dt){walk(P,dir(),185,dt,w,h,rects,-262);sc.f=train(P,hist);const n=near();label(n==='a'?'Hablar':n==='f'?'Arreglar':n!==null?'Entrar':'')},
     draw(){ox=w<W?(w-W)/2:clamp(P.x-W/2,0,w-W);oy=clamp(P.y-H/2,-380,h-H);g.translate(-ox,-oy);ground('#9ccb52',ox,oy,W,H);
       ground('#d9c08a',ox,-380,W,88);castle(470,-292,.55);ground('#b98a52',30,-285,940,415);for(let y=-255;y<130;y+=22)rr(40,y,920,4,2,'#a87a45');rr(470,-285,60,455,0,'#ecc987');rr(500,-120,290,40,18,'#ecc987');valla(14,-280,986,-280);
       for(let i=0;i<90;i++)line('#83b83e',3,(i*137)%1000,(i*211)%1000,(i*137)%1000+4,(i*211)%1000-7);
       g.strokeStyle='#ecc987';g.lineWidth=52;g.lineCap=g.lineJoin='round';g.beginPath();g.moveTo(500,370);g.lineTo(500,1040);g.moveTo(180,450);g.lineTo(720,450);g.moveTo(500,790);g.lineTo(200,790);g.moveTo(500,600);g.lineTo(640,600);g.moveTo(500,600);g.lineTo(330,600);g.moveTo(500,830);g.lineTo(730,830);g.moveTo(250,450);g.lineTo(250,300);g.moveTo(690,440);g.lineTo(690,140);g.moveTo(310,440);g.lineTo(310,140);g.stroke();
       ground('#6e6a70',ox,965,W,35);for(let i=0;i<30;i++)rr(ox-ox%60+i*60-60,980,30,4,2,'#fff');
-      for(let j=0;j<4;j++)for(let i=0;i<9;i++){const x=70+i*105,y=-190+j*88;if(Math.abs(x-500)<50||(x>640&&y<-60)||(y>40&&x>420&&x<580))continue;tree(x,y,.92,(i+j)%2?'#ff9a1f':'#ffe14a')}palm(600,-160,.9);palm(930,60,.9);palm(60,120,.8);rr(700,-235,140,85,3,'#e3c9a0');poly('#a5692f',688,-228,770,-272,852,-228);rr(746,-205,48,55,2,'#754620');line('#5b3216',2,770,-205,770,-150);txt('Almacén',770,-212,14,'#5b3216');piscina(735,365,215,165,S.won?1:cubos()/10);el(355,515,60,22,'#83b83e');for(let i=0;i<9;i++)el(315+i*10,512+(i*7)%13,5,5,['#e8453c','#ffc83a','#ff7aa8','#fff'][i%4]);
-      for(let r=0;r<4;r++){rr(60,800+r*32,260,20,8,'#a86c38');for(let i=0;i<8;i++){const b=S.won?1:.7;el(78+i*32,806+r*32,9*b,8*b,S.won?'#3f9a3f':'#9a9a45');if(S.won)el(78+i*32,802+r*32,4,0,r%2?'#e8453c':'#b7e06a')}}
+      for(let j=0;j<4;j++)for(let i=0;i<9;i++){const x=70+i*105,y=-190+j*88;if(Math.abs(x-500)<50||(x>640&&y<-60)||(y>40&&x>420&&x<580))continue;tree(x,y,.92,(i+j)%2?'#ff9a1f':'#ffe14a')}palm(600,-160,.9);palm(930,60,.9);palm(60,120,.8);rr(700,-235,140,85,3,'#e3c9a0');poly('#a5692f',688,-228,770,-272,852,-228);rr(746,-205,48,55,2,'#754620');line('#5b3216',2,770,-205,770,-150);txt('Almacén',770,-212,14,'#5b3216');piscina(735,365,215,165,S.won?1:0);el(355,515,60,22,'#83b83e');for(let i=0;i<9;i++)el(315+i*10,512+(i*7)%13,5,5,['#e8453c','#ffc83a','#ff7aa8','#fff'][i%4]);
+      for(let r=0;r<4;r++){rr(60,800+r*32,260,20,8,'#a86c38');for(let i=0;i<8;i++){el(78+i*32,806+r*32,S.won?9:7,S.won?8:6,S.won?'#3f9a3f':'#9a9a45');if(S.won)el(78+i*32,802+r*32,4,0,r%2?'#e8453c':'#b7e06a')}}
       tree(100,700,1.1,'#ff9a1f');tree(300,710,1.1,'#ffdf3a');tree(90,570,1,'#ff9a1f');tree(190,580,.9,'#ffdf3a');el(330,600,54,24,'#8c5a2e');el(326,597,38,15,'#7a4a22');dog(318,602,1,0,.9,1);
       casa(340,170,320,170);palm(716,336,1.05);tree(960,330,.8);valla(14,-240,14,940);valla(986,-240,986,560);valla(20,945,430,945);valla(570,945,632,945);valla(640,705,980,705);valla(640,735,640,780);valla(640,885,640,930);rr(770,768,200,114,4,'#bfe3ee');rr(778,776,184,98,2,'#2b78c9');rr(868,776,4,98,0,'#fff');rr(778,824,184,2,0,'#fff');txt('Los Jopos',870,760,17,'#1f5fa8','#fff');for(const[x,y,c]of[[222,286,'#e79a45'],[262,276,'#f1e6d6'],[284,300,'#8b8792']])gato(x,y,1,c,.75);el(250,292,10,4,'#d9532c');
       rr(80,364,60,40,4,'#b97a3a');poly('#d9532c',70,368,110,336,150,368);el(110,392,13,15,'#5b3216');dog(178,412,1,0);
       rr(420,900,4,40,2,'#754620');rr(378,872,88,32,5,'#fff');txt(TIENDA,422,894,17,'#d9532c');rr(286,900,6,60,2,'#754620');rr(204,866,172,32,5,'#7a2036');txt('Venta del Cruce',290,888,16,'#fff1d6');
       line('#754620',6,640,600,640,572);rr(622,560,36,18,4,'#6d7f8f');
       MIS.forEach((q,i)=>{const y=q.y-64+Math.sin(time*3+i)*4;el(q.x,q.y,24,9,S.done[i]?'rgba(255,255,255,.4)':'rgba(255,200,58,.75)');if(S.done[i]){txt('★',q.x,y+10,28,'#ffc83a','#3a1a12')}else{el(q.x,y,16,0,'#3a1a12');el(q.x,y,13,0,'#ffc83a');txt('!',q.x,y+8,21,'#3a1a12')}});
-      if(allDone()&&!S.won){el(790,590,34,12,'rgba(232,69,60,.55)');txt('!',790,560,34,'#e8453c','#fff')}
+      el(790,590,38,12,allDone()&&!S.won?'rgba(255,200,58,.8)':'rgba(40,20,10,.15)');toma(790,592,.8,S.won?0:5,S.won);if(allDone()&&!S.won)txt('!',790,540,34,'#ffc83a','#3a1a12');
       const A=[{y:400,d:()=>{abuela(515,400);if(!S.met)txt('!',515,327,28,'#ffc83a','#3a1a12')}},{y:P.y+.1,d:()=>kid(who,P.x,P.y,P)},...(sc.f||[]).map(f=>({y:f.y,d:()=>kid(f.k,f.x,f.y,f)}))];A.sort((a,b)=>a.y-b.y).forEach(a=>a.d());
       const t=goal();if(t&&dist(P,t)>150){const a=Math.atan2(t.y-P.y,t.x-P.x);g.save();g.translate(P.x+Math.cos(a)*58,P.y-18+Math.sin(a)*58);g.rotate(a);poly('#3a1a12',17,0,-10,-14,-10,14);poly('#ffc83a',12,0,-7,-9,-7,9);g.restore()}}};
   sc.f=[];go();
 }
 function talk(){
   if(S.won)say([['Abuela','¡Qué nietos más apañados tengo! Podéis repetir las misiones que queráis. Pero antes, a merendar, que la torta no se guarda sola.']]);
-  else if(allDone())say([['Abuela',`Con ${cubos()} cubos ya podéis plantarle cara. ${MALO} anda junto a la piscina. A ese no se le gana corriendo, se le gana con la cabeza.`]]);
-  else if(S.met)say([['Abuela',`Lleváis ${cubos()} cubos. Con ${HACEN} ya podemos plantarle cara a ${MALO}. Seguid la flecha amarilla o id donde queráis.`]]);
-  else say([['Abuela','¡Menos mal que habéis venido! La piscina ha amanecido vacía y el huerto se está quedando seco.'],['Abuela',`Ha sido ${MALO}, un remolino de polvo que no soporta el agua. Se ha llevado el agua en diez cubos y los ha desperdigado por ahí.`],[KIDS[who].n,'Pues habrá que ir a por ellos.'],['Abuela','Así me gusta. Cada cubo está detrás de unos cuantos acertijos. Y sin hacer ruido, que el tío Pepe está con la siesta.']],()=>{S.met=1;save()});
+  else if(allDone())say([['Abuela',`Con ${piezas()} piezas ya se puede arreglar. La toma de la balsa está junto a la piscina, y el tío Pepe os espera allí.`]]);
+  else if(S.met)say([['Abuela',`Lleváis ${piezas()} ${piezas()===1?'pieza':'piezas'}. Con ${HACEN} ya se puede arreglar la toma de la balsa. Seguid la flecha amarilla o id donde queráis.`]]);
+  else say([['Abuela','¡Menos mal que os habéis levantado! No baja el agua de la balsa.'],['Abuela','La piscina está vacía y el huerto, seco. La toma se ha desmontado y hay siete piezas repartidas por la casa y los alrededores.'],[KIDS[who].n,'¿Y el tío Pepe no puede arreglarlo?'],['Abuela','El tío Pepe está con la siesta. Cada pieza está detrás de unos cuantos acertijos, así que os toca pensar a vosotros.']],()=>{S.met=1;save()});
 }
 /* ===== Entrada y salida de misión ===== */
 function face(k){const c=document.createElement('canvas');c.width=c.height=120;const old=g;g=c.getContext('2d');g.scale(1.9,1.9);kid(k,31.500,61);g=old;return c}
 function intro(i,again){
   if(!again){const u=[0,1,2,3,4].map(k=>S.by.filter(b=>b===k).length);if(!S.done[i])who=u.indexOf(Math.min(...u))}
-  panel(`<h2>${MIS[i].t}</h2><p>${MIS[i].p}</p><p>¿Quién va?</p><div class="kids"></div>`,[['¡Vamos!',()=>{time=0;parts=[];if(i===5){mTorta();go()}else if(i===9)mArcon();else quiz(i)}],['Volver',hub,1]]);
+  panel(`<h2>${MIS[i].t}</h2><p>${MIS[i].p}</p><p>¿Quién va?</p><div class="kids"></div>`,[['¡Vamos!',()=>{time=0;parts=[];if(i===9)mArcon();else quiz(i)}],['Volver',hub,1]]);
   const box=$('box').querySelector('.kids');KIDS.slice(0,5).forEach((q,k)=>{const b=document.createElement('button');b.append(face(k),q.n);b.setAttribute('aria-pressed',k===who);b.onclick=()=>{who=k;[...box.children].forEach((c,j)=>c.setAttribute('aria-pressed',j===k))};box.append(b)});
 }
 function win(i,n){n=clamp(n,1,3);const first=!S.done[i];if(n>=S.done[i]){S.done[i]=n;S.by[i]=who}save();fan();
-  panel(`<h2>¡Bien hecho, ${KIDS[who].n}!</h2><div class="stars" aria-label="${n} estrellas de 3">${stars(n)}</div><p>${first?`Has recuperado un cubo de agua. Van ${cubos()} de 10.${cubos()===HACEN?` ¡Ya se puede ir a por ${MALO}! Está junto a la piscina.`:''}`:'Misión repetida.'}</p>`,[['Seguir',hub],['Repetir',()=>intro(i,1),1]])}
+  panel(`<h2>¡Bien hecho, ${KIDS[who].n}!</h2><div class="stars" aria-label="${n} estrellas de 3">${stars(n)}</div><p>${first?`Has conseguido una pieza. Van ${piezas()} de ${TOTAL}.${piezas()===HACEN?' ¡Ya se puede arreglar la toma de la balsa! Está junto a la piscina.':''}`:'Misión repetida.'}</p>`,[['Seguir',hub],['Repetir',()=>intro(i,1),1]])}
 function lose(i,t){bad();panel(`<h2>¡Casi!</h2><p>${t}</p>`,[['Otra vez',()=>intro(i,1)],['A la casa',hub,1]])}
 function hurt(o){if(o.inv>0)return false;o.hp--;o.inv=1.4;shake=calm?0:.25;bad();return true}
 const blink=o=>!(o.inv>0&&Math.floor(o.inv*12)%2);
@@ -258,9 +258,6 @@ const ACERTIJOS={
 0:[{q:`En ${TIENDA}, una longaniza y una barra de pan cuestan juntas 11 €. La longaniza cuesta 10 € más que el pan. ¿Cuánto cuesta el pan?`,o:['0,50 €','1 €','1,50 €','0,10 €'],p:'Si el pan costara 1 €, la longaniza costaría 11 €, y juntas serían 12 €.',e:'El pan, 0,50 €, y la longaniza, 10,50 €. Suman 11 € y se llevan 10.'},
  {q:'Hay tres cajas cerradas: «Tomates», «Naranjas» y «Mezcla». Las tres etiquetas están mal puestas. Puedes sacar una sola pieza de una sola caja. ¿De cuál la sacas para saber qué hay en las tres?',o:['De «Mezcla»','De «Tomates»','De «Naranjas»','Con una pieza no basta'],p:'Si todas las etiquetas mienten, hay una caja de la que seguro que sabes que no está mezclada.',e:'La de «Mezcla» solo tiene una cosa. Si sale un tomate, es la de tomates, y las otras dos se deducen porque sus etiquetas también mienten.'},
  {q:'En la cola hay dos personas delante de una persona, dos personas detrás de una persona y una persona en medio. ¿Cuántas hay como mínimo?',n:3,p:'La misma persona puede contar para más de una frase.',e:'Tres. La última tiene dos delante, la primera tiene dos detrás y queda una en medio.'}],
-1:[{q:`${PERRO} lleva una correa de 3 metros y hay un hueso a 5 metros. No la rompe ni la estira, nadie lo ayuda, y aun así se come el hueso. ¿Cómo?`,o:['La correa no está atada a nada','Tira del hueso con la pata','Se quita el collar','El hueso rueda hasta él'],p:'Relee lo que se dice de la correa. Y lo que no se dice.',e:'Lleva correa, pero nadie ha dicho que esté atada a algún sitio.'},
- {q:`Nico y Mateo están a 6 km y caminan el uno hacia el otro, cada uno a 3 km/h. ${PERRO} corre a 10 km/h de uno a otro, sin parar, hasta que se encuentran. ¿Cuántos kilómetros corre?`,n:10,u:'km',p:'No sumes las carreras. Calcula cuánto tiempo está corriendo.',e:'Se acercan a 6 km/h, así que tardan una hora. En una hora corre 10 km.'},
- {q:'¿Hasta dónde puede entrar un perro en un pinar?',o:['Hasta la mitad','Hasta el último pino','Hasta donde llegue la correa','Hasta donde quiera'],p:'Piensa en qué momento deja de estar entrando.',e:'Hasta la mitad. A partir de ahí ya está saliendo.'}],
 2:[{q:`Uno de estos cuatro se dejó la puerta abierta, y ${PERRO} acabó en el barro. Solo una de las frases es verdad.<br><br><b>Lucía:</b> «Ha sido Elena».<br><b>Elena:</b> «Ha sido Miguel».<br><b>Miguel:</b> «Elena miente».<br><b>Nico:</b> «Yo no he sido».<br><br>¿Quién ha sido?`,o:['Nico','Miguel','Elena','Lucía'],p:'Prueba con cada culpable y cuenta cuántas frases serían verdad. Tiene que salir una.',e:'Si ha sido Nico, solo dice la verdad Miguel. Con cualquier otro culpable hay dos o más frases ciertas.'},
  {q:`Para el baño hacen falta 4 litros justos. Tienes un cubo de 5 litros y otro de 3, sin marcas, y un grifo. Cada paso es llenar un cubo, vaciarlo o pasar agua de uno a otro. ¿Cuántos pasos necesitas como mínimo?`,n:6,p:'Llena el de 5 y pásalo al de 3. Te quedan 2 litros, que son la clave.',e:'Llenar el de 5, pasar al de 3, vaciar el de 3, pasar los 2 que quedan, llenar el de 5 y completar el de 3. Quedan 4 litros.'},
  {q:'Cuanto más seca, más se moja. ¿Qué es?',o:['La toalla','La lluvia','El jabón','La arena'],p:'La vas a necesitar ahora mismo, con el perro delante.',e:'La toalla. Y con este perro harán falta tres.'}],
@@ -273,28 +270,25 @@ const ACERTIJOS={
 6:[{q:'El tío Pepe, agotado, se acuesta a las ocho de la tarde. Pone su despertador, de los antiguos de agujas, para las nueve de la mañana. ¿Cuántas horas duerme hasta que suena?',n:1,u:'horas',p:'Un despertador de agujas no distingue la mañana de la noche.',e:'Una. Suena a las nueve de la noche. Y a ver quién lo aguanta después.'},
  {q:'En el pasillo hay tres interruptores, y uno enciende la bombilla antigua del cuarto donde duerme. La puerta está cerrada y solo puedes entrar una vez. ¿Cómo averiguas cuál es?',o:['Enciendo uno un buen rato, lo apago, enciendo otro y entro a tocar la bombilla','Enciendo dos y entro a mirar','Enciendo los tres, apago uno y entro','Entrando una vez es imposible'],p:'Una bombilla antigua da luz, pero también da otra cosa.',e:'Encendida, es el segundo. Apagada y caliente, el primero. Apagada y fría, el tercero.'},
  {q:'Si dices mi nombre, desaparezco. Y si desaparezco, se despierta el tío Pepe. ¿Qué soy?',o:['El silencio','El sueño','La oscuridad','Un secreto'],p:'Es justo lo que hay ahora en el salón. Más o menos.',e:'El silencio. No lo digas muy alto.'}],
-7:[{q:'En la piscina ha salido un alga que cada día dobla su tamaño. Tarda 48 días en cubrirla entera. ¿Qué día cubría la mitad?',n:47,p:'Empieza por el final y ve hacia atrás.',e:'El 47. Al día siguiente se dobla y la cubre entera.'},
+7:[{q:'En una balsa ha salido un alga que cada día dobla su tamaño. Tarda 48 días en cubrirla entera. ¿Qué día cubría la mitad?',n:47,p:'Empieza por el final y ve hacia atrás.',e:'El 47. Al día siguiente se dobla y la cubre entera.'},
  {q:'Una manguera riega el huerto entero en 3 horas y otra lo riega en 6. Si abres las dos a la vez, ¿cuántas horas tardan?',n:2,u:'horas',p:'¿Qué parte del huerto riega cada una en una hora?',e:'En una hora, la primera riega un tercio y la segunda un sexto: entre las dos, la mitad. Dos horas.'},
  {q:'La abuela quiere plantar 10 limoneros formando 5 filas rectas de 4 limoneros cada una. ¿Se puede?',o:['Sí, en forma de estrella de cinco puntas','Sí, en un rectángulo de 2 por 5','Sí, en círculo','No, harían falta 20'],p:'Un mismo árbol puede estar en dos filas.',e:'En una estrella de cinco puntas hay 10 cruces, y cada una de sus 5 líneas pasa por 4.'}],
-8:[{q:'Torneo de pádel en los Jopos, por eliminatorias: quien pierde se va a casa. Se apuntan 64 parejas. ¿Cuántos partidos se juegan en total?',n:63,u:'partidos',p:'No cuentes rondas. ¿A cuántas parejas hay que eliminar?',e:'Cada partido elimina a una pareja y hay que eliminar a 63.'},
- {q:'Al terminar, los cinco primos chocan la pala, una vez cada uno con cada uno de los demás. ¿Cuántos choques hay?',n:10,p:'Cada uno choca con cuatro, pero en cada choque participan dos.',e:'Cinco por cuatro son 20, pero así cada choque se cuenta dos veces: 10.'},
- {q:'Hay nueve pelotas idénticas, pero una pesa un poco más. Tienes una balanza de dos platos. ¿Con cuántas pesadas la encuentras seguro, como mínimo?',n:2,u:'pesadas',p:'No las dividas en dos grupos.',e:'Tres contra tres te dice en qué grupo de tres está. Luego, una contra una de ese grupo.'}],
-f:[{q:'«Tengo dos puertas y dos criados. Uno dice siempre la verdad y el otro miente siempre, y no sabes cuál es cuál. Una puerta lleva al agua. Puedes hacer una sola pregunta a uno solo». ¿Qué haces?',o:['Pregunto qué puerta me diría el otro que lleva al agua y elijo la contraria','Pregunto cuál lleva al agua y le hago caso','Pregunto cuál de los dos miente','Pregunto si las dos puertas son iguales'],p:'Busca una pregunta en la que la mentira y la verdad acaben dando la misma respuesta.',e:'Los dos señalarían la puerta mala, así que vale con ir por la otra.'},
- {q:'«Tengo ciudades sin casas, montes sin árboles y ríos sin una gota de agua, como a mí me gustan». ¿Qué es?',o:['Un mapa','Un desierto','Un sueño','Un cuadro a medias'],p:'Cabe doblado en la guantera.',e:'Un mapa.'},
- {q:'«1, 11, 21, 1211, 111221... ¿Qué número va después?»',n:312211,p:'Lee cada número en voz alta, contando las cifras: 21 es «un 2 y un 1», o sea, 1211.',e:'111221 se lee «tres unos, dos doses y un uno»: 312211.'},
- {q:'«Cuatro personas cruzan un puente de noche con una sola linterna. Caben dos a la vez, siempre con linterna, y van al paso de la más lenta. Tardan 1, 2, 5 y 10 minutos. ¿Cuál es el mínimo para que crucen todas?»',n:17,u:'minutos',p:'Las dos más lentas tienen que cruzar juntas, y no pueden ser ellas quienes devuelvan la linterna.',e:'Cruzan 1 y 2, vuelve 1, cruzan 5 y 10, vuelve 2 y cruzan 1 y 2: 2 + 1 + 10 + 2 + 2 = 17.'},
- {q:'«La última, y ni se te ocurra decirla en voz alta. Vuelo sin alas, lloro sin ojos y, cuando paso, tapo el sol». ¿Qué es?',o:['Una nube','El viento','La noche','Un murciélago'],p:'¿Qué es lo que más miedo le da a un remolino de polvo?',e:'Una nube. Y viene cargada.'}]};
+f:[{q:'Hay dos puertas y dos criados. Uno dice siempre la verdad y el otro miente siempre, y no sabes cuál es cuál. Solo una puerta lleva a la balsa. Puedes hacer una pregunta, una sola vez y a uno de los dos. ¿Qué haces?',o:['Pregunto qué puerta me diría el otro que lleva a la balsa y elijo la contraria','Pregunto cuál lleva a la balsa y le hago caso','Pregunto cuál de los dos miente','Pregunto si las dos puertas son iguales'],p:'Busca una pregunta en la que la mentira y la verdad acaben dando la misma respuesta.',e:'Los dos señalarían la puerta mala, así que vale con ir por la otra.'},
+ {q:'Tengo ciudades sin casas, montes sin árboles y ríos sin una gota de agua. ¿Qué soy?',o:['Un mapa','Un desierto','Un sueño','Un cuadro a medias'],p:'Cabe doblado en la guantera.',e:'Un mapa.'},
+ {q:'1, 11, 21, 1211, 111221... ¿Qué número va después?',n:312211,p:'Lee cada número en voz alta, contando las cifras: 21 es «un 2 y un 1», o sea, 1211.',e:'111221 se lee «tres unos, dos doses y un uno»: 312211.'},
+ {q:'Cuatro personas cruzan un puente de noche con una sola linterna. Caben dos a la vez, siempre con linterna, y van al paso de la más lenta. Tardan 1, 2, 5 y 10 minutos. ¿Cuál es el mínimo para que crucen todas?',n:17,u:'minutos',p:'Las dos más lentas tienen que cruzar juntas, y no pueden ser ellas quienes devuelvan la linterna.',e:'Cruzan 1 y 2, vuelve 1, cruzan 5 y 10, vuelve 2 y cruzan 1 y 2: 2 + 1 + 10 + 2 + 2 = 17.'},
+ {q:'La última. Vuelo sin alas, lloro sin ojos y, cuando paso, tapo el sol. ¿Qué soy?',o:['Una nube','El viento','La noche','Un murciélago'],p:'Es la otra manera de que se llene la balsa.',e:'Una nube.'}]};
 function quiz(i){
   const Q=ACERTIJOS[i],fin=i==='f';let k=0,miss=0,here=0,done=false;
   sc={quiz:1,own:1,update(){},hud:()=>['',''],draw(){escena(i,k+(done?1:0),Q.length)}};
   const paint=(msg,bien)=>{const c=Q[k];if(fin)who=k%5;const op=c.o?(c.m||(c.m=c.o.slice().sort(()=>R()-.5))):null;
-    const btn=done?[[k<Q.length-1?'Siguiente':fin?'¡Ha empezado a llover!':'Terminar',next]]:[...(c.o?[]:[['Responder',()=>ans($('num').value)]]),['Pista',()=>{if(!here)miss++;here=Math.max(here,1);paint(c.p)},1],...(here>2?[['Ver solución',()=>{miss+=2;done=true;paint(c.e)},1]]:[['Salir',hub,1]])];
-    panel(`<div class="top"><b>${fin?MALO:MIS[i].t}</b><span>${k+1} de ${Q.length}</span></div>${fin?`<p>Le toca a ${KIDS[who].n}.</p>`:''}<p class="q">${c.q}</p>${msg?`<p class="msg ${bien?'ok':''}">${msg}</p>`:''}${done?'':op?'<div class="ops"></div>':`<label class="num"><input id="num" inputmode="decimal" autocomplete="off" aria-label="Tu respuesta" placeholder="?">${c.u||''}</label>`}`,btn);
+    const btn=done?[[k<Q.length-1?'Siguiente':fin?'Abrir el agua':'Terminar',next]]:[...(c.o?[]:[['Responder',()=>ans($('num').value)]]),['Pista',()=>{if(!here)miss++;here=Math.max(here,1);paint(c.p)},1],...(here>2?[['Ver solución',()=>{miss+=2;done=true;paint(c.e)},1]]:[['Salir',hub,1]])];
+    panel(`<div class="top"><b>${fin?'La toma de la balsa':MIS[i].t}</b><span>${k+1} de ${Q.length}</span></div>${fin?`<p>Le toca a ${KIDS[who].n}.</p>`:''}<p class="q">${c.q}</p>${msg?`<p class="msg ${bien?'ok':''}">${msg}</p>`:''}${done?'':op?'<div class="ops"></div>':`<label class="num"><input id="num" inputmode="decimal" autocomplete="off" aria-label="Tu respuesta" placeholder="?">${c.u||''}</label>`}`,btn);
     $('ov').className='quiz';
     if(!done&&op)op.forEach(t=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>ans(t);$('box').querySelector('.ops').append(b)});
     const n=$('num');if(n)n.onkeydown=e=>{if(e.key==='Enter')ans(n.value)}};
   const ans=v=>{const c=Q[k];if(!c.o&&!String(v).trim())return;const ok=c.o?v===c.o[0]:parseFloat(String(v).replace(/[\s.]/g,'').replace(',','.'))===c.n;if(ok){done=true;good();paint('¡Correcto! '+c.e,1)}else{miss++;here++;bad();shake=calm?0:.25;paint(here===1?'No es eso. Dale otra vuelta.':c.p)}};
-  const next=()=>{k++;here=0;done=false;if(k<Q.length)paint();else if(fin)ending();else win(i,3-(miss>0)-(miss>3))};
+  const next=()=>{k++;here=0;done=false;if(k<Q.length)paint();else if(fin)ending();else if(i===0)panel('<h2>¡Longaniza comprada!</h2><p>Faltan las tortas de Pascua. En la Venta del Cruce las dan a quien acierte seis adivinanzas: toca en la cocina el objeto del que habla cada una.</p>',[['A por las tortas',()=>{mTorta(miss);go()}]]);else win(i,3-(miss>0)-(miss>3))};
   Q.forEach(c=>delete c.m);sc.ans=ans;sc.next=next;sc.Q=Q;paint();
 }
 /* Escena que se ve encima de la pregunta */
@@ -302,20 +296,17 @@ function escena(i,st,tot){
   const b=$('box').getBoundingClientRect(),w=$('wrap').getBoundingClientRect(),lado=b.left-w.left>w.width*.3;
   const cx=lado?(b.left-w.left)/Z/2:W/2,base=lado?H*.72:Math.max(70,(b.top-w.top)/Z-26),s=lado?1:clamp((base-20)/190,.55,Math.min(1.5,W/305));
   const dentro=i===6||i===9;
-  const sky=g.createLinearGradient(0,0,0,base);sky.addColorStop(0,i==='f'?'#e0954a':'#2ba6d9');sky.addColorStop(1,i==='f'?'#f7d592':'#d3f1f5');ground(dentro?'#e9c690':sky);
-  if(i==='f'&&st>=tot-1){const t=st>=tot;ground(t?'#5f7f95':'rgba(95,127,149,.55)',0,0,W,base);if(t)for(let k=0;k<70;k++){const x=(k*53+time*60)%W,y=(k*91+time*620)%(base+30);line('#bfe9fb',2,x,y,x-3,y+13)}}
-  ground(i===6?'#a5683c':i===9?'#b08a5a':i===0?'#e9cfa0':i==='f'&&st<tot?'#d6a765':i===8?'#2b78c9':'#8cc044',0,base-24*s,W,H);
+  const sky=g.createLinearGradient(0,0,0,base);sky.addColorStop(0,'#2ba6d9');sky.addColorStop(1,'#d3f1f5');ground(dentro?'#e9c690':sky);
+  ground(i===6?'#a5683c':i===9?'#b08a5a':i===0?'#e9cfa0':'#8cc044',0,base-24*s,W,H);
   g.save();g.translate(cx,base);g.scale(s,s);const L=-cx/s,Rr=(W-cx)/s;
   const cips=()=>{for(let x=Math.floor(L/34)*34;x<Rr+34;x+=34)cipres(x,-24,.85)};
   if(i===0){rr(-150,-190,300,170,4,'#fff');rr(-150,-160,300,44,0,'#d9532c');txt(TIENDA,0,-128,32,'#fff');for(let k=0;k<10;k++)rr(-150+k*30,-116,30,18,[0,0,10,10],k%2?'#fff1d6':'#ffc83a');rr(-24,-90,48,70,0,'#8fd9f0');for(const d of[-1,1]){rr(d*88-44,-88,88,46,3,'#8fd9f0');for(let k=0;k<4;k++)el(d*88-30+k*20,-50,8,0,['#e8453c','#ff9a1f','#4fae48','#ffdf3a'][k])}kid(who,-60,14,{s:1.35,bag:st>=tot});abuela(62,12,1.2)}
-  else if(i===1){cips();tree(-128,-8,1.4);tree(134,-4,1.2);kid(who,-42,14,{s:1.4,face:{x:1,y:.2}});line('#e8453c',2.5,-22,-8,20,4,48,-10);dog(66,14,1,0,1.6)}
   else if(i===2){casa(-160,-186,320,164);el(74,16,66,16,'#8c5a2e');dog(70,14,-1,0,1.7,1-st/tot);kid(who,-58,16,{s:1.4});if(st)for(let k=0;k<5;k++)el(40+k*16,-30-(time*22+k*17)%60,5,0,'rgba(255,255,255,.8)')}
   else if(i===3){cips();kid(who,-86,14,{s:1.4,face:{x:1,y:.2}});for(let k=0;k<3;k++)if(k>=st)pavo({x:-6+k*54,y:10+(k%2)*10,d:-1,sp:0,t:k});else pavo({x:-6+k*54+90,y:-22,d:1,sp:80,t:k})}
   else if(i===4){casa(-160,-190,320,164);[['#e79a45',-14],['#f1e6d6',26],['#8b8792',66]].forEach(([c,x],k)=>{el(x+18,16,11,5,'#d9532c');gato(x,14+Math.sin(time*5+k)*1.2,1,c,1)});kid(who,-74,14,{s:1.4});gato(120+st*12,-6,-1,'#2c2430',1.6-st*.25,{bad:1})}
   else if(i===6){rr(-150,-180,74,70,4,'#6b3f24');rr(-143,-173,60,56,2,'#8fd9f0');g.save();g.translate(-300,-392);g.scale(1.45,1.18);sofa(st>=tot?'z':Math.sin(time*.7)>.93?'m':'z');g.restore();dog(-92,22,1,0,1.1);kid(who,130,18,{s:1.35,face:{x:-1,y:.2}})}
   else if(i===7){cips();ground('#a87a45',L,-14,Rr-L,60);tree(-120,0,1.4,st>0?'#ff9a1f':0);tree(-10,-6,1.4,st>1?'#ffe14a':0);tree(118,0,1.4,st>2?'#ff9a1f':0);kid(who,-64,18,{s:1.4});abuela(62,18,1.25)}
-  else if(i===8){for(let x=Math.floor(L/60)*60;x<Rr;x+=60){rr(x,-150,57,126,2,'rgba(220,245,252,.55)');rr(x+57,-150,3,130,0,'#4a5a66')}txt('Los Jopos',0,-96,28,'#1f5fa8','#fff');rr(L,-26,Rr-L,4,0,'#fff');[0,1,2,3,4].forEach(k=>kid(k,-112+k*56,14+(k%2)*8,{s:k===who?1.4:1.1}));el(20,-60-Math.abs(Math.sin(time*3))*36,7,0,'#e4f04a')}
-  else if(i==='f'){if(st<tot)remolino(74,8,(1.15-st*.13),time);else{el(74,12,46,12,'#35b3e6');el(74,2,30,7,'#5b3216');rr(58,-14,32,16,[9,9,0,0],'#5b3216')}kid(who,-78,16,{s:1.5,face:{x:.8,y:.2}})}
+  else if(i==='f'){cips();balsa(14,-22,1.25);toma(14,14,1.25,tot-st,st>=tot);tioPepe(104,14,1.45);kid(who,-88,16,{s:1.45,face:{x:.8,y:.2}})}
   g.restore();
 }
 /* ===== Dibujos sueltos ===== */
@@ -331,10 +322,18 @@ function sofa(ph){const b=ph==='z'?Math.sin(time*2)*2:0;rr(180,252,160,94,18,'#1
     el(224,306,ph==='z'?3+b*.6:2.5,ph==='z'?2.500+b*.6:1.5,'#8c3b1f');
     rr(236,288-b,58,44+b,12,'#7d8aa0');for(let i=0;i<6;i++)for(let j=0;j<4;j++)el(243+i*9,296+j*10-b/2,1.6,1.6,'#a9b4c6');rr(286,296,38,32,9,'#1c1a20');el(268,306-b,7,5,SKIN);el(276,310-b,7,5,SKIN);
     if(ph==='z')for(let i=0;i<3;i++){const t=(time*.5+i/3)%1;g.globalAlpha=1-t;txt('Z',230+t*34,276-t*56,13+t*13,'#fff','#3a2130')}g.globalAlpha=1;if(ph==='m')txt('?',224,268,28,'#ffc83a','#3a1a12');if(ph==='o')txt('!',224,268,32,'#e8453c','#fff')}
-function remolino(X,Y,k,t){g.save();g.translate(X,Y);g.scale(k,k);el(0,4,40,11,'rgba(40,20,10,.3)');
-    for(let i=0;i<8;i++){const y=-i*11,r=14+i*5.5,o=Math.sin(time*7+i*.8)*5;el(o,y,r,10,i%2?'#b07a3e':'#8f5d2a');g.strokeStyle='#d9ab6c';g.lineWidth=3;g.beginPath();g.ellipse(o,y,r*.85,7,0,time*9+i,time*9+i+2.4);g.stroke()}
-    const x=Math.sin(time*7+4.4)*5;el(x-15,-58,10,11,'#fff');el(x+15,-58,10,11,'#fff');const a=2.9;el(x-15+Math.cos(a)*4,-57+Math.sin(a)*4,4.500,0,'#3a1a12');el(x+15+Math.cos(a)*4,-57+Math.sin(a)*4,4.500,0,'#3a1a12');line('#3a1a12',5,x-27,-74,x-7,-66);line('#3a1a12',5,x+27,-74,x+7,-66);g.strokeStyle='#3a1a12';g.lineWidth=5;g.beginPath();g.arc(x,-28,13,Math.PI*1.15,Math.PI*1.85);g.stroke();
-    el(x,-88,48,9,'#5b3216');rr(x-25,-116,50,28,[12,12,0,0],'#5b3216');rr(x-25,-98,50,8,0,'#d9532c');g.restore()}
+function balsa(x,y,s){g.save();g.translate(x,y);g.scale(s,s);poly('#c9a878',-74,2,-62,-66,62,-66,74,2);for(let j=0;j<3;j++)line('#a88654',1.5,-68+j*3,-14-j*18,68-j*3,-14-j*18);rr(-68,-76,136,14,5,'#e3cba0');rr(-60,-73,120,7,3,'#35b3e6');line('#a6e6fb',2,-40,-70,-26,-70);line('#a6e6fb',2,10,-70,26,-70);txt('Balsa',0,-46,15,'#6b4a26');g.restore()}
+function toma(x,y,s,n,abierta){g.save();g.translate(x,y);g.scale(s,s);el(0,3,40,8,'rgba(40,20,10,.22)');
+  if(abierta){for(let i=0;i<9;i++){const t=(time*1.6+i/9)%1;el(34+t*20,-18+t*t*24,5-t,6,i%2?'#35b3e6':'#8fdcf8')}el(54,6,22+Math.sin(time*6)*2,6,'#35b3e6');el(50,5,10,2,'#c9f1ff')}
+  rr(-34,-26,70,14,4,'#6d7f8f');rr(-34,-26,70,4,3,'#9fb0bd');rr(-40,-30,9,22,3,'#55646f');rr(30,-30,9,22,3,'#55646f');rr(-6,-40,12,16,2,'#55646f');
+  g.save();g.translate(0,-44);g.scale(1,.55);g.rotate(abierta?time*2:0);g.strokeStyle='#e8453c';g.lineWidth=5;g.beginPath();g.arc(0,0,17,0,TAU);g.moveTo(-17,0);g.lineTo(17,0);g.moveTo(0,-17);g.lineTo(0,17);g.stroke();g.restore();
+  for(let i=0;i<n;i++){const u=(i-(n-1)/2)*12;g.strokeStyle='#cfd8df';g.lineWidth=2;g.beginPath();g.arc(u,-13,3.4,Math.PI,TAU);g.stroke();rr(u-4.5,-13,9,10,2,'#ffc83a');el(u,-8.5,1.4,0,'#3a1a12')}g.restore()}
+function tioPepe(x,y,s=1){g.save();g.translate(x,y+Math.sin(time*2)*.6);g.scale(s,s);el(0,1,15,5,'rgba(40,20,10,.25)');line('#1c1a20',8,-5,-17,-5,-3);line('#1c1a20',8,5,-17,5,-3);
+  line('#7d8aa0',7.5,-12,-29,-16,-19);line('#7d8aa0',7.5,12,-29,16,-19);el(-16,-16,3.5,0,SKIN);el(16,-16,3.5,0,SKIN);rr(-12.500,-35,25,23,7,'#7d8aa0');for(let i=0;i<5;i++)for(let j=0;j<4;j++)el(-9+i*4.5,-30+j*4.6,1,1,'#a9b4c6');
+  el(0,-45,12.800,13.500,SKIN);el(-12.500,-44,2.5,3.5,SKIN);el(12.500,-44,2.5,3.5,SKIN);
+  g.fillStyle='#d8d5d0';g.beginPath();g.moveTo(-12.800,-45);g.quadraticCurveTo(-9,-40,-5,-41);g.lineTo(5,-41);g.quadraticCurveTo(9,-40,12.800,-45);g.quadraticCurveTo(13,-29,0,-29);g.quadraticCurveTo(-13,-29,-12.800,-45);g.fill();el(0,-39.500,5.500,1.8,'#a5a09a');g.strokeStyle='#a8452e';g.lineWidth=1.8;g.beginPath();g.arc(0,-38.500,3.600,.25,2.9);g.stroke();
+  g.fillStyle='#77736f';g.beginPath();g.arc(0,-47,13.800,Math.PI*1.01,TAU*.995);g.quadraticCurveTo(6,-54,0,-54);g.quadraticCurveTo(-7,-54,-13.800,-47);g.fill();el(-5,-58,5,2,'#a5a09a');el(5,-58.500,4,1.8,'#a5a09a');
+  el(-5,-46,1.7,2.2,'#2a1410');el(5,-46,1.7,2.2,'#2a1410');line('#55514d',1.8,-8,-51.500,-3,-51.500);line('#55514d',1.8,3,-51.500,8,-51.500);g.strokeStyle='#141216';g.lineWidth=2;g.beginPath();g.roundRect(-10,-49.500,8.500,7,2);g.roundRect(1.500,-49.500,8.500,7,2);g.moveTo(-1.500,-47);g.lineTo(1.500,-47);g.stroke();g.restore()}
 /* ===== Las tortas de la Venta del Cruce ===== */
 const PISTAS=[
   ['reloj','Tengo dos manos y nunca he aplaudido. Doy vueltas todo el día y no he salido de la pared.'],
@@ -343,14 +342,14 @@ const PISTAS=[
   ['escoba','Bailo por toda la casa con un solo pie y muchos pelos. Cuando acaba el baile, me dejan en un rincón.'],
   ['botijo','Tengo boca, tripa y pitorro. Cuanto más sudo, más fresco estoy por dentro.'],
   ['chimenea','Como leña y no engordo. Echo humo y no fumo. En invierno todos se pelean por mi sitio.']];
-function mTorta(){
-  let i=0,err=0,msg='',mg=0,pau=0,got=[];
+function mTorta(err){
+  let i=0,msg='',mg=0,pau=0,got=[];
   const O={ventana:[30,70,92,96],reloj:[176,64,56,56],espejo:[282,60,74,104],lampara:[140,0,120,40],nevera:[14,206,78,192],horno:[100,280,92,118],botijo:[108,226,48,54],vela:[164,232,24,48],chimenea:[204,190,130,208],escoba:[350,236,40,164],silla:[60,420,86,110],mesa:[160,440,170,96]};
   const lay=()=>{const s=Math.min(W/400,(H-170)/550);return{s,x:(W-400*s)/2,y:62+Math.max(0,(H-170-550*s)/2)}};
   sc={O,lay,get i(){return i},hud:()=>[`Acertijo ${Math.min(6,i+1)} de 6`,err?`Fallos ${err}`:''],
     tap(X,Y){if(pau>0)return;const l=lay(),x=(X-l.x)/l.s,y=(Y-l.y)/l.s,k=Object.keys(O).find(k=>{const o=O[k];return x>o[0]&&x<o[0]+o[2]&&y>o[1]&&y<o[1]+o[3]});if(!k)return;
       if(k===PISTAS[i][0]){i++;good();const o=O[k];boom(l.x+(o[0]+o[2]/2)*l.s,l.y+(o[1]+o[3]/2)*l.s,'#ffc83a',12);if(k==='horno')msg='¡Ya huele a torta!';else if(k==='chimenea'){got.push('t');msg='¡Tortas de Pascua listas!'}else msg=['¡Eso es!','¡Correcto!','¡Muy fina esa!'][i%3];mg=pau=1.4}else{err++;bad();msg=['Ahí no hay nada','Frío, frío','Tampoco','Vuelve a leer'][err%4];mg=1}},
-    update(dt){label('');mg-=dt;if(pau>0){pau-=dt;if(pau<=0&&i>=6)win(5,3-(err>1)-(err>4))}},
+    update(dt){label('');mg-=dt;if(pau>0){pau-=dt;if(pau<=0&&i>=6)win(0,3-(err>1)-(err>4))}},
     draw(){ground('#7a4a2a');const l=lay();g.save();g.translate(l.x,l.y);g.scale(l.s,l.s);ground('#f7dcae',-600,-300,1600,698);ground('#b8663a',-600,398,1600,900);g.fillStyle='#a5552c';for(let x=-600;x<1000;x+=50)g.fillRect(x,398,2,900);for(let y=398;y<1100;y+=50)g.fillRect(-600,y,1600,2);ground('#fff1d6',-600,386,1600,12);
       for(let x=-560;x<1000;x+=140)rr(x,-60,22,70,0,'#5b3216');
       rr(30,70,92,96,4,'#5b3216');rr(37,77,78,82,2,'#8fd9f0');g.save();g.beginPath();g.rect(37,77,78,82);g.clip();ground('#8cc044',30,134,92,30);cipres(52,142,.7);cipres(100,142,.7);palm(76,146,.6);g.restore();rr(74,77,4,82,0,'#5b3216');
@@ -381,9 +380,9 @@ function mArcon(){
   show();
 }
 /* ===== Final ===== */
-function bossIntro(){say([[MALO,'¿Agua? ¡Puaj! Este huerto será un secarral para siempre.'],[KIDS[who].n,'Eso lo veremos.'],[MALO,'Muy bien. Cinco acertijos, uno para cada uno. Si los resolvéis todos, me voy por donde he venido.']],()=>quiz('f'))}
+function bossIntro(){say([['Tío Pepe','Con el jaleo que lleváis no hay quien duerma. A ver esas piezas.'],[KIDS[who].n,'Las tenemos. Pero la llave de paso tiene cinco candados.'],['Tío Pepe','Los puse yo, para que no la tocara nadie. No me acuerdo de ninguna clave, pero dejé apuntados cinco acertijos. Uno para cada uno.']],()=>quiz('f'))}
 function ending(){S.won=1;save();fan();sc=poster(1);const tot=S.done.reduce((a,b)=>a+b,0);
-  panel(`<h2>¡Todos a la piscina!</h2><p>La piscina vuelve a estar llena, el huerto reverdece y de ${MALO} solo queda el sombrero en un charco. La abuela saca la torta de Pascua con longaniza, el tío Pepe pregunta qué ha pasado y ${PERRO} ya se ha comido un trozo.</p><table class="res">${MIS.map((m,i)=>!S.done[i]?'':`<tr><td>${m.t}</td><td>${KIDS[S.by[i]]?.n||''}</td><td>${stars(S.done[i])}</td></tr>`).join('')}</table><p>${tot} estrellas de 30</p>`,[['Volver a la casa',()=>{hubPos={x:500,y:500};hub()}]]);
+  panel(`<h2>¡Ya baja el agua!</h2><p>La piscina se llena, el huerto reverdece y el tío Pepe dice que él lo habría arreglado igual, pero más tarde.</p><p>La abuela saca la torta de Pascua con longaniza, e ${PERRO} se come el primer trozo. ¡Feliz Navidad a los cinco!</p><table class="res">${MIS.map((m,i)=>!S.done[i]?'':`<tr><td>${m.t}</td><td>${KIDS[S.by[i]]?.n||''}</td><td>${stars(S.done[i])}</td></tr>`).join('')}</table><p>${tot} estrellas de ${TOTAL*3}</p>`,[['Volver a la casa',()=>{hubPos={x:500,y:500};hub()}]]);
 }
 /* ===== Portada ===== */
 function poster(w){return{hud:()=>['',''],update(){},draw(){
