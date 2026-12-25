@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Primos</title>
+<title>Los primos</title>
 <meta name="claude:search" content="Videojuego de aventura para el móvil con cinco protagonistas, su abuela, su tío y un perro en una casa de campo con piscina. Siete misiones de acertijos, lógica y problemas de ingenio, con pistas y soluciones explicadas, y cinco acertijos finales para que vuelva a bajar el agua de la balsa. Se pasea por la casa y el huerto con vista desde arriba, colores soleados, joystick táctil o teclado.">
 <link href="https://fonts.googleapis.com/css2?family=Titan+One&family=Nunito:wght@700;900&display=swap" rel="stylesheet">
 <style>
@@ -59,7 +59,7 @@ button:focus-visible{outline:4px solid var(--sky);outline-offset:2px}
   <div class="btn" id="swap" role="button" hidden>Cambiar</div>
   <div class="btn" id="act" role="button" hidden></div>
   <div id="dlg" hidden></div>
-  <div id="ov" class="menu"><div id="box"><h1>Primos</h1></div></div>
+  <div id="ov" class="menu"><div id="box"><h1>Los primos</h1></div></div>
   <button id="mute" aria-label="Sonido"><svg viewBox="0 0 24 24" fill="#fff"><path d="M3 9h4l6-5v16l-6-5H3z"/><path class="w" d="M16 8q4 4 0 8M18.500 5q7 7 0 14" fill="none" stroke="#fff" stroke-width="2.200" stroke-linecap="round"/></svg></button>
 </div>
 <script>
@@ -393,7 +393,7 @@ function poster(w){return{hud:()=>['',''],update(){},draw(){
   for(let i=0;i<Math.ceil(W/30)+1;i++)cipres(i*30,hz+4,.8);casa(W*.5-172,hz-100,240,134);palm(W*.5+112,hz+34,1.15);palm(W*.5+158,hz+26,.85);piscina(W*.5+44,hz+52,Math.max(140,W*.5-60),44,1);
   const y=Math.min(H-88,hz+H*.21),st=Math.min(62,(W-60)/6),z=clamp(H/560,.95,1.4);abuela(W/2-st*2.95,y-14,z);[0,1,2,3,4].forEach(i=>kid(i,W/2+(i-1.9)*st,y+(i%2?9:0)-(calm?0:Math.abs(Math.sin(time*3+i))*5),{s:z}));dog(W/2+st*2.7,y+26,-1,0,z);
 }}}
-function menu(){sc=poster();const any=S.met;panel('<h1>Primos</h1>',[[any?'Seguir jugando':'Jugar',start],...(any?[['Empezar de cero',()=>panel('<h2>¿Empezar de cero?</h2><p>Se borran las piezas y las estrellas.</p>',[['Sí, borrar',()=>{S=fresh();save();start()}],['No',menu,1]]),1]]:[])],1)}
+function menu(){sc=poster();const any=S.met;panel('<h1>Los primos</h1>',[[any?'Seguir jugando':'Jugar',start],...(any?[['Empezar de cero',()=>panel('<h2>¿Empezar de cero?</h2><p>Se borran las piezas y las estrellas.</p>',[['Sí, borrar',()=>{S=fresh();save();start()}],['No',menu,1]]),1]]:[])],1)}
 function start(){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}hub();if(!S.met)setTimeout(()=>{if(run&&!S.met&&$('dlg').hidden)say([['Cómo se juega','Arrastra el dedo por la pantalla para andar y usa el botón amarillo. En ordenador, flechas y espacio. Habla con la abuela.']])},300)}
 /* ===== Bucle ===== */
 function resize(){const r=$('wrap').getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);Z=Math.max(.5,Math.min(r.width,r.height*1.05)/400);W=r.width/Z;H=r.height/Z;cv.width=Math.round(r.width*d);cv.height=Math.round(r.height*d)}
