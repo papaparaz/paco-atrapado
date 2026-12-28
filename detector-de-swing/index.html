@@ -203,7 +203,7 @@ function rasgos(x, sr) {
   return [...v, E.brillo, E.plano];
 }
 // El juez
-const PESOS = [-2.1172, -2.6719, 9.2138, 16.4786, 1.3595, 3.9076, -5.3514, -2.3752, 0.2512, 4.3194, -1.0817, -4.1289, 0.739, 2.0054, -5.1747], BASE = -12.9184, LISTON = .62;
+const PESOS = [-2.1172, -2.6719, 9.2138, 16.4786, 1.3595, 3.9076, -5.3514, -2.3752, 0.2512, 4.3194, -1.0817, -4.1289, 0.739, 2.0054, -5.1747], BASE = -12.9184, LISTON = 0;
 function analiza(x, sr) {
   let pot = 0; for (const v of x) pot += v * v;
   if (!x.length || Math.sqrt(pot / x.length) < .0008) return { pasa: false, nota: -9 };
