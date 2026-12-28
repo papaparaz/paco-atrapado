@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<title>Detector de swing</title>
+<meta name="description" content="Pon una grabación o toca algo. El detector te dice si pasa o no pasa.">
+<meta property="og:title" content="Detector de swing"><meta property="og:description" content="Pon una grabación o toca algo. El detector te dice si pasa o no pasa.">
+<meta name="claude:search" content="Aplicación de broma que escucha música en directo o una grabación y dice si tiene swing de verdad. Se pulsa un botón, escucha quince segundos y toda la pantalla se pone verde si pasa o roja si no pasa. Parece un aparato de los años cincuenta, con aguja, dos luces y un botón. Medidor de swing para músicos de jazz.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#4a0b18">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Yellowtail&family=Bowlby+One&family=Rubik:wght@500&display=swap">
+<style>
+:root{color-scheme:dark;--telon:#7a1527;--sombra:#3d0813;--luz:#ffdf9e}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;color:#fff;font:500 16px/1.4 Rubik,system-ui,sans-serif;background:var(--sombra);overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(ellipse 75% 60% at 50% 42%,color-mix(in srgb,var(--luz) 38%,transparent),transparent 75%),repeating-linear-gradient(90deg,var(--sombra) 0,var(--telon) 26px,color-mix(in srgb,var(--telon) 80%,#fff) 34px,var(--telon) 42px,var(--sombra) 68px)}
+body.si{--telon:#0b9c46;--sombra:#04562a;--luz:#c9ff9e}
+body.no{--telon:#e0231a;--sombra:#8a0a08;--luz:#ffb48f}
+main{min-height:100%;display:flex;align-items:center;justify-content:center;padding:16px}
+#caja{position:relative;width:min(100%,430px,calc((100vh - 32px)*.584));width:min(100%,430px,calc((100dvh - 32px)*.584));min-width:min(100%,280px);container-type:inline-size}
+svg{display:block;width:100%;overflow:visible}
+#aguja{transform-origin:200px 268px;transform:rotate(-48deg);transition:transform .14s ease-out}
+.si #aguja{transform:rotate(46deg);transition:transform .7s cubic-bezier(.2,1.9,.4,1)}
+.no #aguja{transform:rotate(-46deg);transition:transform .7s cubic-bezier(.2,1.9,.4,1)}
+.halo{opacity:0;transition:opacity .2s}
+.si #hv,.no #hr{opacity:1}
+#lv{fill:#14482a}#lr{fill:#5b1512}
+.si #lv{fill:#3dff86}.no #lr{fill:#ff4a3d}
+#visor{position:absolute;left:12%;right:12%;top:47.1%;height:11.5%;display:flex;align-items:center;justify-content:center;margin:0;text-align:center;font:400 7cqw/1.1 "Bowlby One",Impact,sans-serif;color:#ffcf6b}
+.si #visor{color:#7dffac;font-size:14cqw}.no #visor{color:#ff8478;font-size:12.5cqw}
+.oye #visor{animation:late 1s infinite alternate}
+@keyframes late{to{opacity:.45}}
+#oir{position:absolute;left:50%;top:64.2%;width:34%;aspect-ratio:1;transform:translateX(-50%);border-radius:50%;border:0;cursor:pointer;color:#fff;font:400 5cqw/1.1 "Bowlby One",Impact,sans-serif;background:radial-gradient(circle at 38% 28%,#ff8d6e,#e23c22 45%,#9c1a0c);box-shadow:0 0 0 1.6cqw #f3ede0,0 0 0 2.4cqw #8d8778,0 3.6cqw 0 1.6cqw #0a3d40,inset 0 -2cqw 3cqw #0005,inset 0 1cqw 1cqw #fff6}
+#oir:active,.oye #oir{transform:translateX(-50%) translateY(1.4cqw);box-shadow:0 0 0 1.6cqw #f3ede0,0 0 0 2.4cqw #8d8778,0 1.6cqw 0 1.6cqw #0a3d40,inset 0 2cqw 3cqw #0007}
+#cerco{position:absolute;left:50%;top:64.2%;width:46%;aspect-ratio:1;transform:translate(-50%,-13%) rotate(-90deg);pointer-events:none;opacity:0}
+.oye #cerco{opacity:1}
+label{position:absolute;left:0;right:0;top:96%;margin:auto;width:max-content;max-width:90%;min-height:44px;transform:translateY(-50%);display:flex;align-items:center;cursor:pointer;color:#fff;font-size:max(14px,4cqw)}
+label span{text-decoration:underline;text-underline-offset:4px;padding:6px 10px;border-radius:8px}
+input{position:absolute;opacity:0;width:1px;height:1px}
+.oye label{visibility:hidden}
+#oir:focus-visible,input:focus-visible+span{outline:3px solid #fff;outline-offset:3px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<main><div id="caja">
+<svg viewBox="0 0 400 685" role="img" aria-label="Detector de swing, un aparato con aguja, una luz roja y una luz verde">
+<defs>
+<linearGradient id="esmalte" x2="0" y2="1"><stop stop-color="#3fb9b3"/><stop offset=".5" stop-color="#1d8f8d"/><stop offset="1" stop-color="#11666a"/></linearGradient>
+<linearGradient id="cromo" x2="0" y2="1"><stop stop-color="#fff"/><stop offset=".45" stop-color="#b9b8b2"/><stop offset=".5" stop-color="#6d6c69"/><stop offset="1" stop-color="#eceae2"/></linearGradient>
+<radialGradient id="cara" cx=".5" cy="1" r="1"><stop stop-color="#fffbe6"/><stop offset="1" stop-color="#f3cf83"/></radialGradient>
+<radialGradient id="gv"><stop stop-color="#6dff9f"/><stop offset="1" stop-color="#6dff9f" stop-opacity="0"/></radialGradient>
+<radialGradient id="gr"><stop stop-color="#ff6a55"/><stop offset="1" stop-color="#ff6a55" stop-opacity="0"/></radialGradient>
+<clipPath id="cristal"><path d="M52 290V218a148 130 0 0 1 296 0v72z"/></clipPath>
+</defs>
+<ellipse cx="200" cy="614" rx="190" ry="14" fill="#0006"/>
+<rect x="56" y="592" width="52" height="24" rx="8" fill="#231a17"/><rect x="292" y="592" width="52" height="24" rx="8" fill="#231a17"/>
+<path d="M12 200C12 70 90 8 200 8s188 62 188 192v360a42 42 0 0 1-42 42H54a42 42 0 0 1-42-42z" fill="url(#cromo)"/>
+<path d="M22 202C22 78 96 18 200 18s178 60 178 184v356a34 34 0 0 1-34 34H56a34 34 0 0 1-34-34z" fill="url(#esmalte)"/>
+<path d="M36 196C38 92 104 34 196 32" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="7" stroke-linecap="round"/>
+<text x="200" y="75" text-anchor="middle" font-family="Yellowtail,cursive" font-size="38" fill="#0a3d40">Detector de swing</text>
+<text x="200" y="72" text-anchor="middle" font-family="Yellowtail,cursive" font-size="38" fill="#fff6dc">Detector de swing</text>
+<path d="M42 300V218a158 124 0 0 1 316 0v82z" fill="url(#cromo)"/>
+<g clip-path="url(#cristal)">
+<rect x="40" y="80" width="320" height="220" fill="url(#cara)"/>
+<path d="M97 186A132 132 0 0 1 192 136" fill="none" stroke="#d3261b" stroke-width="13"/>
+<path d="M208 136A132 132 0 0 1 303 186" fill="none" stroke="#12964a" stroke-width="13"/>
+<g id="rayas" stroke="#2a1a12" stroke-width="3"></g>
+<text x="106" y="262" text-anchor="middle" font-family="Bowlby One,Impact,sans-serif" font-size="17" fill="#a81b12">No pasa</text>
+<text x="296" y="262" text-anchor="middle" font-family="Bowlby One,Impact,sans-serif" font-size="17" fill="#0d7439">Pasa</text>
+<g id="aguja"><path d="M196 268L199 142h2l3 126z" fill="#1c1210"/></g>
+<path d="M150 292a50 34 0 0 1 100 0z" fill="#231a17"/>
+<path d="M60 90h120L90 300H40z" fill="#fff" opacity=".2"/>
+</g>
+<rect x="38" y="312" width="324" height="96" rx="16" fill="url(#cromo)"/>
+<rect x="46" y="320" width="308" height="80" rx="10" fill="#160d0c"/>
+<path d="M54 326h292v22H54z" fill="#fff" opacity=".06"/>
+<g stroke="#0b4c50" stroke-width="6" stroke-linecap="round"><path d="M44 540h58M44 555h58M44 570h58M298 540h58M298 555h58M298 570h58"/></g>
+<circle id="hr" class="halo" cx="72" cy="470" r="105" fill="url(#gr)"/><circle id="hv" class="halo" cx="328" cy="470" r="105" fill="url(#gv)"/>
+<circle cx="72" cy="470" r="33" fill="url(#cromo)"/><circle id="lr" cx="72" cy="470" r="25"/><ellipse cx="65" cy="459" rx="10" ry="6" fill="#fff" opacity=".6"/>
+<circle cx="328" cy="470" r="33" fill="url(#cromo)"/><circle id="lv" cx="328" cy="470" r="25"/><ellipse cx="321" cy="459" rx="10" ry="6" fill="#fff" opacity=".6"/>
+</svg>
+<p id="visor" role="status" aria-live="assertive">¿Tiene swing?</p>
+<svg id="cerco" viewBox="0 0 100 100" aria-hidden="true"><circle id="avance" cx="50" cy="50" r="46" fill="none" stroke="#ffe08a" stroke-width="5" stroke-linecap="round" pathLength="100" stroke-dasharray="0 100"/></svg>
+<button id="oir" type="button">Escuchar</button>
+<label id="elegir"><input id="archivo" type="file" accept="audio/*,video/*"><span>Poner una grabación</span></label>
+</div></main>
+<script id="nucleo">
+// El oído. Tres pasos:
+// 1. Saca los golpes de la grabación y busca el pulso (80 a 290 negras por minuto).
+// 2. Sobre ese pulso mide: dónde cae la segunda corchea, si suena también la del medio del
+//    tresillo (tresillo corrido, no swing), notas fantasma, acentos sincopados, y cuánto varían
+//    los golpes entre sí (lo cuadriculado no tiene swing).
+// 3. Un juez pesa todo eso. Los pesos salen de comparar 999 grabaciones reales de diez estilos.
+function envolvente(x, sr) {
+  const N = 1024, paso = sr / 100, n = Math.floor((x.length - N) / paso);
+  if (n < 1) return new Float32Array(0);
+  const cos = [], sen = [], vent = [];
+  for (let i = 0; i < N; i++) {
+    cos[i] = Math.cos(2 * Math.PI * i / N); sen[i] = Math.sin(2 * Math.PI * i / N);
+    vent[i] = .5 - .5 * cos[i];
+  }
+  const B = 32, corte = [];
+  for (let b = 0; b <= B; b++) corte[b] = Math.max(b + 1, Math.round(2 * Math.pow(N / 4, b / B)));
+  let maximo = 0;
+  for (const v of x) if (Math.abs(v) > maximo) maximo = Math.abs(v);
+  const g = 1 / (maximo || 1), re = new Float64Array(N), im = new Float64Array(N);
+  let antes = null; const env = new Float32Array(n), grave = new Float32Array(n), aguda = new Float32Array(n); let brillo = 0, plano = 0, activos = 0;
+  for (let f = 0; f < n; f++) {
+    const o = Math.floor(f * paso);
+    for (let i = 0, j = 0; i < N; i++) {
+      re[j] = x[o + i] * g * vent[i]; im[j] = 0;
+      let m = N >> 1; while (m >= 1 && j & m) { j ^= m; m >>= 1 } j |= m;
+    }
+    for (let s = 2; s <= N; s <<= 1) for (let i = 0; i < N; i += s) for (let k = 0; k < s / 2; k++) {
+      const a = i + k, b = a + s / 2, c = cos[k * N / s], d = -sen[k * N / s];
+      const r = re[b] * c - im[b] * d, q = re[b] * d + im[b] * c;
+      re[b] = re[a] - r; im[b] = im[a] - q; re[a] += r; im[a] += q;
+    }
+    const e = [];
+    for (let b = 0; b < B; b++) {
+      let t = 0; for (let k = corte[b]; k < corte[b + 1]; k++) t += Math.hypot(re[k], im[k]);
+      e[b] = Math.log(1 + 20 * t / Math.sqrt(corte[b + 1] - corte[b] || 1));
+    }
+    let alto = 0, todo = 0, lg = 0;
+    for (let b = 0; b < B; b++) { const u = Math.exp(e[b]) - 1; todo += u; if (b > 22) alto += u; lg += Math.log(u + 1e-3) }
+    if (todo > 1) { brillo += alto / todo; plano += Math.exp(lg / B) / (todo / B); activos++ }
+    if (antes) for (let b = 0; b < B; b++) { const d = Math.max(0, e[b] - antes[b]); env[f] += d; if (b < 9) grave[f] += d; if (b > 22) aguda[f] += d }
+    antes = e;
+  }
+  return { total: limpia(env), grave: limpia(grave), aguda: limpia(aguda), brillo: brillo / (activos || 1), plano: plano / (activos || 1) };
+}
+function limpia(env) {
+  const n = env.length, sal = new Float32Array(n);
+  for (let f = 0; f < n; f++) {
+    let s = 0, c = 0;
+    for (let j = Math.max(0, f - 20); j < Math.min(n, f + 21); j++) { s += env[j]; c++ }
+    sal[f] = Math.max(0, env[f] - s / c);
+  }
+  return sal;
+}
+const BINS = 48;
+const PLANTILLAS = (() => {
+  const l = [], pon = (swing, golpes) => {
+    const p = new Float64Array(BINS);
+    for (const [f, w] of golpes) for (let b = 0; b < BINS; b++) {
+      let d = Math.abs(b / BINS - f); d = Math.min(d, 1 - d); p[b] += w * Math.exp(-.5 * (d / .035) ** 2);
+    }
+    const m = p.reduce((a, b) => a + b) / BINS; let q = 0;
+    for (let b = 0; b < BINS; b++) { p[b] -= m; q += p[b] * p[b] }
+    l.push({ swing, sola: golpes.length === 1, p: p.map(v => v / Math.sqrt(q)) });
+  };
+  pon(false, [[0, 1]]);
+  for (const w of [.3, .6, 1]) {
+    for (const r of [.6, .635, .667, .7]) pon(r, [[0, 1], [r, w]]);
+    pon(false, [[0, 1], [.5, w]]);
+    pon(false, [[0, 1], [.75, w]]);
+    pon(false, [[0, 1], [1 / 3, w], [2 / 3, w]]);
+    for (const v of [.5, 1]) pon(false, [[0, 1], [.25, w * v], [.5, w], [.75, w * v]]);
+  }
+  return l;
+})();
+function rasgos(x, sr) {
+  const E = envolvente(x, sr), env = E.total, L = Math.min(600, env.length || 0);
+  const suma = [], VENT = [];
+  for (let ini = 0; L > 250 && ini + L <= env.length; ini += 300) {
+    let S = { z: -1 }, R = { z: -1 };
+    let tot = 0, me = 0; for (let f = 0; f < L; f++) me += env[ini + f] / L;
+    for (let f = 0; f < L; f++) tot += (env[ini + f] - me) ** 2;
+    for (let bpm = 80; bpm < 290; bpm *= 1.006) {
+      const T = 6000 / bpm, h = new Float64Array(BINS), n = new Float64Array(BINS);
+      for (let f = 0; f < L; f++) {
+        const q = (f / T % 1) * BINS, b = Math.floor(q), a = q - b, b2 = (b + 1) % BINS, v = env[ini + f];
+        h[b] += v * (1 - a); n[b] += 1 - a; h[b2] += v * a; n[b2] += a;
+      }
+      let m = 0; for (let b = 0; b < BINS; b++) { h[b] /= n[b] || 1; m += h[b] / BINS }
+      const esc = 1 / Math.sqrt(BINS * (tot / L || 1));
+      for (let b = 0; b < BINS; b++) h[b] -= m;
+      for (const t of PLANTILLAS) {
+        if (t.sola && bpm > 235) continue;
+        for (let k = 0; k < BINS; k++) {
+          let z = 0; for (let b = 0; b < BINS; b++) z += h[(b + k) % BINS] * t.p[b];
+          z *= esc;
+          if (t.swing) { if (z > S.z) S = { z, T, k, r: t.swing } } else if (z > R.z) R = { z, T, k };
+        }
+      }
+    }
+    // Nota a nota sobre el mejor pulso con swing
+    const pico = (e, t) => { let m = 0; for (let f = Math.max(0, Math.round(t) - 3); f <= Math.min(e.length - 1, Math.round(t) + 3); f++) if (e[f] > m) m = e[f]; return m };
+    const A = [], O = [], M = [], G = [], H = [], RO = [];
+    for (let t = ini + S.k / BINS * S.T; t + S.T < ini + L; t += S.T) {
+      A.push(pico(env, t)); O.push(pico(env, t + S.r * S.T)); M.push(pico(env, t + S.T / 3)); RO.push(pico(env, t + S.T / 2));
+      G.push(pico(E.grave, t)); H.push(pico(E.aguda, t));
+    }
+    const med = a => a.reduce((x, y) => x + y, 0) / (a.length || 1), cv = a => { const m = med(a); return Math.sqrt(med(a.map(v => (v - m) ** 2))) / (m || 1) };
+    const ma = med(A) || 1, cuenta = f => A.filter((_, i) => f(i)).length / (A.length || 1);
+    const alt = a => { let p = 0, q = 0; a.forEach((v, i) => i % 2 ? p += v : q += v); return Math.abs(p - q) / (p + q || 1) };
+    const parO = alt(O), parH = alt(H);
+    VENT.push([S.z, R.z, S.z - R.z, S.r, Math.log(S.T), med(O) / ma, med(M) / ma, med(RO) / ma,
+      cuenta(i => O[i] > .08 * ma && O[i] < .45 * ma),             // notas fantasma
+      cuenta(i => i + 1 < A.length && O[i] > A[i + 1] * 1.1),      // acentos sincopados
+      parO, parH, cv(A), cv(O), cv(G)]);
+  }
+  if (!VENT.length) return null;
+  const v = VENT[0].map((_, i) => VENT.reduce((s, w) => s + w[i], 0) / VENT.length);
+  return [...v, E.brillo, E.plano];
+}
+// El juez
+const PESOS = [-2.1172, -2.6719, 9.2138, 16.4786, 1.3595, 3.9076, -5.3514, -2.3752, 0.2512, 4.3194, -1.0817, -4.1289, 0.739, 2.0054, -5.1747], BASE = -12.9184, LISTON = .62;
+function analiza(x, sr) {
+  let pot = 0; for (const v of x) pot += v * v;
+  if (!x.length || Math.sqrt(pot / x.length) < .0008) return { pasa: false, nota: -9 };
+  const r = rasgos(x, sr);
+  if (!r) return { pasa: false, nota: -9 };
+  const nota = PESOS.reduce((t, w, i) => t + w * r[i], BASE);
+  return { pasa: nota > LISTON && r[0] > .2 && r[0] > r[1] * .94 && r[5] > .12, nota, r };
+}
+</script>
+<script>
+{
+  const $ = i => document.getElementById(i), SEG = 15;
+  let ocupado = false;
+  $('rayas').innerHTML = [-46, -34, -22, -10, 10, 22, 34, 46].map(g => `<path d="M200 128v14" transform="rotate(${g} 200 268)"/>`).join('');
+  const aguja = g => $('aguja').style.transform = g === null ? '' : `rotate(${g}deg)`;
+  const avance = p => $('avance').setAttribute('stroke-dasharray', `${Math.min(100, p)} 100`);
+  const pinta = (clase, texto, letra = '') => {
+    document.body.className = clase; ocupado = clase === 'oye';
+    $('visor').textContent = texto; $('visor').style.fontSize = letra;
+    $('oir').textContent = clase === 'si' || clase === 'no' ? 'Otra vez' : 'Escuchar';
+    $('oir').disabled = ocupado; $('archivo').disabled = ocupado;
+    avance(0); aguja(null);
+  };
+  const espera = ms => new Promise(r => setTimeout(r, ms));
+  const dicta = (x, sr) => { const r = analiza(x, sr); pinta(r.pasa ? 'si' : 'no', r.pasa ? 'Pasa' : 'No pasa') };
+
+  // Graba en el hilo de audio: si se pierde un trozo, el ritmo sale falseado
+  const grabador = async ctx => {
+    try {
+      const codigo = `registerProcessor('oido', class extends AudioWorkletProcessor {
+        constructor() { super(); this.b = new Float32Array(4096); this.n = 0 }
+        process(e) {
+          const d = e[0][0];
+          if (d) for (let i = 0; i < d.length; i++) { this.b[this.n++] = d[i]; if (this.n === 4096) { this.port.postMessage(this.b.slice()); this.n = 0 } }
+          return true;
+        }
+      })`;
+      const url = URL.createObjectURL(new Blob([codigo], { type: 'text/javascript' }));
+      await ctx.audioWorklet.addModule(url); URL.revokeObjectURL(url);
+      const n = new AudioWorkletNode(ctx, 'oido'); n.port.onmessage = e => n.oye?.(e.data);
+      return n;
+    } catch (e) {
+      const n = ctx.createScriptProcessor(4096, 1, 1); n.onaudioprocess = e => n.oye?.(new Float32Array(e.inputBuffer.getChannelData(0)));
+      return n;
+    }
+  };
+
+  $('oir').onclick = async () => {
+    if (ocupado) return;
+    ocupado = true;
+    let flujo, ctx;
+    try {
+      ctx = new (window.AudioContext || window.webkitAudioContext)(); ctx.resume();
+      flujo = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+      await ctx.resume();
+      pinta('oye', 'Escuchando');
+      const trozos = [], meta = SEG * ctx.sampleRate; let van = 0;
+      const fuente = ctx.createMediaStreamSource(flujo), nodo = await grabador(ctx);
+      await new Promise((bien, mal) => {
+        const tope = setTimeout(() => mal(new Error('sin audio')), (SEG + 8) * 1000);
+        nodo.oye = d => {
+          if (van >= meta) return;
+          trozos.push(d); van += d.length;
+          let p = 0; for (const v of d) p += v * v;
+          const db = 10 * Math.log10(p / d.length + 1e-9);
+          aguja(Math.max(-46, Math.min(40, (db + 30) * 2.4)));
+          avance(van / meta * 100);
+          if (van >= meta) { clearTimeout(tope); bien() }
+        };
+        fuente.connect(nodo); nodo.connect(ctx.destination);
+      });
+      const x = new Float32Array(van); let o = 0; for (const t of trozos) { x.set(t, o); o += t.length }
+      await espera(50);
+      dicta(x, ctx.sampleRate);
+    } catch (e) {
+      pinta('', 'Sin micrófono. Pon una grabación.', '5cqw');
+    } finally {
+      flujo?.getTracks().forEach(t => t.stop()); ctx?.close();
+    }
+  };
+
+  $('archivo').onchange = async e => {
+    const f = e.target.files[0];
+    if (!f || ocupado) return;
+    pinta('oye', 'Escuchando');
+    try {
+      const OC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+      const a = await new OC(1, 1, 44100).decodeAudioData(await f.arrayBuffer());
+      e.target.value = '';
+      // Con 18 segundos del centro basta
+      const n = Math.min(a.length, 18 * a.sampleRate), o = Math.floor((a.length - n) / 2), x = new Float32Array(n);
+      for (let c = 0; c < a.numberOfChannels; c++) { const d = a.getChannelData(c); for (let i = 0; i < n; i++) x[i] += d[o + i] / a.numberOfChannels }
+      for (let i = 1; i <= 20; i++) { avance(i * 5); aguja(Math.sin(i * 1.3) * 34); await espera(110) }
+      dicta(x, a.sampleRate);
+    } catch (err) {
+      e.target.value = '';
+      pinta('', 'No puedo abrir esa grabación.', '5cqw');
+    }
+  };
+}
+</script>
+</body></html>
