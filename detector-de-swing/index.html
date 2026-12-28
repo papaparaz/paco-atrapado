@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8">
-<title>Detector de swing</title>
-<meta name="description" content="Pon una grabación o toca algo. El detector te dice si pasa o no pasa.">
-<meta property="og:title" content="Detector de swing"><meta property="og:description" content="Pon una grabación o toca algo. El detector te dice si pasa o no pasa.">
-<meta name="claude:search" content="Aplicación de broma que escucha música en directo o una grabación y dice si tiene swing de verdad. Se pulsa un botón, escucha quince segundos y toda la pantalla se pone verde si pasa o roja si no pasa. Parece un aparato de los años cincuenta, con aguja, dos luces y un botón. Medidor de swing para músicos de jazz.">
+<title>Swing detector</title>
+<meta name="description" content="Pon una grabación o toca algo. Swing detector: yes or no.">
+<meta property="og:title" content="Swing detector"><meta property="og:description" content="Pon una grabación o toca algo. Swing detector: yes or no.">
+<meta name="claude:search" content="Aplicación de broma que escucha música en directo o una grabación y dice si tiene swing de verdad. Se pulsa un botón, escucha quince segundos y toda la pantalla se pone verde con «Yes» o roja con «No». Parece un aparato de los años cincuenta, con aguja, dos luces y un botón. Medidor de swing para músicos de jazz.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#4a0b18">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Yellowtail&family=Bowlby+One&family=Rubik:wght@500&display=swap">
@@ -26,7 +26,7 @@ svg{display:block;width:100%;overflow:visible}
 #lv{fill:#14482a}#lr{fill:#5b1512}
 .si #lv{fill:#3dff86}.no #lr{fill:#ff4a3d}
 #visor{position:absolute;left:12%;right:12%;top:47.1%;height:11.5%;display:flex;align-items:center;justify-content:center;margin:0;text-align:center;font:400 7cqw/1.1 "Bowlby One",Impact,sans-serif;color:#ffcf6b}
-.si #visor{color:#7dffac;font-size:14cqw}.no #visor{color:#ff8478;font-size:12.5cqw}
+.si #visor{color:#7dffac;font-size:15cqw}.no #visor{color:#ff8478;font-size:15cqw}
 .oye #visor{animation:late 1s infinite alternate}
 @keyframes late{to{opacity:.45}}
 #oir{position:absolute;left:50%;top:64.2%;width:34%;aspect-ratio:1;transform:translateX(-50%);border-radius:50%;border:0;cursor:pointer;color:#fff;font:400 5cqw/1.1 "Bowlby One",Impact,sans-serif;background:radial-gradient(circle at 38% 28%,#ff8d6e,#e23c22 45%,#9c1a0c);box-shadow:0 0 0 1.6cqw #f3ede0,0 0 0 2.4cqw #8d8778,0 3.6cqw 0 1.6cqw #0a3d40,inset 0 -2cqw 3cqw #0005,inset 0 1cqw 1cqw #fff6}
@@ -41,7 +41,7 @@ input{position:absolute;opacity:0;width:1px;height:1px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
 <main><div id="caja">
-<svg viewBox="0 0 400 685" role="img" aria-label="Detector de swing, un aparato con aguja, una luz roja y una luz verde">
+<svg viewBox="0 0 400 685" role="img" aria-label="Swing detector, un aparato con aguja, una luz roja y una luz verde">
 <defs>
 <linearGradient id="esmalte" x2="0" y2="1"><stop stop-color="#3fb9b3"/><stop offset=".5" stop-color="#1d8f8d"/><stop offset="1" stop-color="#11666a"/></linearGradient>
 <linearGradient id="cromo" x2="0" y2="1"><stop stop-color="#fff"/><stop offset=".45" stop-color="#b9b8b2"/><stop offset=".5" stop-color="#6d6c69"/><stop offset="1" stop-color="#eceae2"/></linearGradient>
@@ -55,16 +55,16 @@ input{position:absolute;opacity:0;width:1px;height:1px}
 <path d="M12 200C12 70 90 8 200 8s188 62 188 192v360a42 42 0 0 1-42 42H54a42 42 0 0 1-42-42z" fill="url(#cromo)"/>
 <path d="M22 202C22 78 96 18 200 18s178 60 178 184v356a34 34 0 0 1-34 34H56a34 34 0 0 1-34-34z" fill="url(#esmalte)"/>
 <path d="M36 196C38 92 104 34 196 32" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="7" stroke-linecap="round"/>
-<text x="200" y="75" text-anchor="middle" font-family="Yellowtail,cursive" font-size="38" fill="#0a3d40">Detector de swing</text>
-<text x="200" y="72" text-anchor="middle" font-family="Yellowtail,cursive" font-size="38" fill="#fff6dc">Detector de swing</text>
+<text x="200" y="75" text-anchor="middle" font-family="Yellowtail,cursive" font-size="38" fill="#0a3d40">Swing detector</text>
+<text x="200" y="72" text-anchor="middle" font-family="Yellowtail,cursive" font-size="38" fill="#fff6dc">Swing detector</text>
 <path d="M42 300V218a158 124 0 0 1 316 0v82z" fill="url(#cromo)"/>
 <g clip-path="url(#cristal)">
 <rect x="40" y="80" width="320" height="220" fill="url(#cara)"/>
 <path d="M97 186A132 132 0 0 1 192 136" fill="none" stroke="#d3261b" stroke-width="13"/>
 <path d="M208 136A132 132 0 0 1 303 186" fill="none" stroke="#12964a" stroke-width="13"/>
 <g id="rayas" stroke="#2a1a12" stroke-width="3"></g>
-<text x="106" y="262" text-anchor="middle" font-family="Bowlby One,Impact,sans-serif" font-size="17" fill="#a81b12">No pasa</text>
-<text x="296" y="262" text-anchor="middle" font-family="Bowlby One,Impact,sans-serif" font-size="17" fill="#0d7439">Pasa</text>
+<text x="106" y="262" text-anchor="middle" font-family="Bowlby One,Impact,sans-serif" font-size="17" fill="#a81b12">No</text>
+<text x="296" y="262" text-anchor="middle" font-family="Bowlby One,Impact,sans-serif" font-size="17" fill="#0d7439">Yes</text>
 <g id="aguja"><path d="M196 268L199 142h2l3 126z" fill="#1c1210"/></g>
 <path d="M150 292a50 34 0 0 1 100 0z" fill="#231a17"/>
 <path d="M60 90h120L90 300H40z" fill="#fff" opacity=".2"/>
@@ -228,7 +228,7 @@ function analiza(x, sr) {
     avance(0); aguja(null);
   };
   const espera = ms => new Promise(r => setTimeout(r, ms));
-  const dicta = (x, sr) => { const r = analiza(x, sr); pinta(r.pasa ? 'si' : 'no', r.pasa ? 'Pasa' : 'No pasa') };
+  const dicta = (x, sr) => { const r = analiza(x, sr); pinta(r.pasa ? 'si' : 'no', r.pasa ? 'Yes' : 'No') };
 
   // Graba en el hilo de audio: si se pierde un trozo, el ritmo sale falseado
   const grabador = async ctx => {
