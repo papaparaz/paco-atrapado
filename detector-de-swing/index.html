@@ -217,8 +217,8 @@ function analiza(x, sr) {
 </script>
 <script>
 {
-  const $ = i => document.getElementById(i), SEG = 15;
-  let ocupado = false;
+  const $ = i => document.getElementById(i), SEG = 15, MINIMO = 4;
+  let ocupado = false, parar = null;
   $('rayas').innerHTML = [-46, -34, -22, -10, 10, 22, 34, 46].map(g => `<path d="M200 128v14" transform="rotate(${g} 200 268)"/>`).join('');
   const aguja = g => $('aguja').style.transform = g === null ? '' : `rotate(${g}deg)`;
   const avance = p => $('avance').setAttribute('stroke-dasharray', `${Math.min(100, p)} 100`);
@@ -226,7 +226,7 @@ function analiza(x, sr) {
     document.body.className = clase; ocupado = clase === 'oye';
     $('visor').textContent = texto; $('visor').style.fontSize = letra;
     $('oir').textContent = clase === 'si' || clase === 'no' ? 'Otra vez' : 'Escuchar';
-    $('oir').disabled = ocupado; $('archivo').disabled = ocupado;
+    $('oir').disabled = ocupado; $('archivo').disabled = ocupado; parar = null;
     avance(0); aguja(null);
   };
   const espera = ms => new Promise(r => setTimeout(r, ms));
@@ -254,6 +254,7 @@ function analiza(x, sr) {
   };
 
   $('oir').onclick = async () => {
+    if (parar) return parar();
     if (ocupado) return;
     ocupado = true;
     let flujo, ctx;
@@ -275,8 +276,13 @@ function analiza(x, sr) {
           avance(van / meta * 100);
           if (van >= meta) { clearTimeout(tope); bien() }
         };
+        // Pulsar otra vez corta la grabación y juzga lo que haya
+        parar = () => { clearTimeout(tope); nodo.oye = null; bien() };
+        $('oir').textContent = 'Parar'; $('oir').disabled = false;
         fuente.connect(nodo); nodo.connect(ctx.destination);
       });
+      parar = null; $('oir').disabled = true;
+      if (van < MINIMO * ctx.sampleRate) return pinta('', `Muy corto. Al menos ${MINIMO} segundos.`, '5cqw');
       const x = new Float32Array(van); let o = 0; for (const t of trozos) { x.set(t, o); o += t.length }
       await espera(50);
       dicta(x, ctx.sampleRate);
